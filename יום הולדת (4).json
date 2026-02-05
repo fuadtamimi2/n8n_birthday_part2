@@ -1,0 +1,502 @@
+{
+  "name": "יום הולדת",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/birthday",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "630dd162-a6db-4862-9f5b-e5a8d5d9e210",
+      "name": "Webhook",
+      "webhookId": "e50259d9-96f8-4103-bb70-3ac08ec27290"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=כתוב ברכת יום הולדת אישית בעברית.\n\nשם מקבל הברכה: {{ $json.body.toName }}\nשם השולח: {{ $json.body.fromName }}\nמין: {{ $json.body.gender }}\nתחביבים: {{ $json.body.interests }}\n\nהנחיות:\n- עד 120 מילים\n- חמה, שמחה ולא רשמית\n- אם המין \"זכר\" – כתוב בלשון זכר\n- אם \"נקבה\" – בלשון נקבה\n- שלב את התחביבים בצורה טבעית\n- סיים בחתימה: {{ $json.body.fromName }}\n\nהחזר רק את הברכה, בלי הסברים.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        208,
+        0
+      ],
+      "id": "df56a859-9384-40a8-85c4-aaef62eef17c",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        176
+      ],
+      "id": "ed0efba8-1938-45d2-adcd-8dad7714f65b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UZszunLOObSvHgQR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "subject": "=🎉 מזל טוב{{ $('Webhook').item.json.body.toName }} !",
+        "textContent": "={{ $('Basic LLM Chain').item.json.text }}",
+        "sender": "ftamimi756@gmail.com",
+        "receipients": "={{ $('Webhook').item.json.body.email }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.sendInBlue",
+      "typeVersion": 1,
+      "position": [
+        1712,
+        320
+      ],
+      "id": "2f722de2-2fa7-4993-9e7f-4cd5b7bffbda",
+      "name": "Send a transactional email",
+      "credentials": {
+        "sendInBlueApi": {
+          "id": "LIF2Zb1lWDiqpxi2",
+          "name": "Brevo account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "apphW4zAeiZeCbd5r",
+          "mode": "list",
+          "cachedResultName": "Untitled Base",
+          "cachedResultUrl": "https://airtable.com/apphW4zAeiZeCbd5r"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblhqwzM9nWyZOO8E",
+          "mode": "list",
+          "cachedResultName": "ai_birthday",
+          "cachedResultUrl": "https://airtable.com/apphW4zAeiZeCbd5r/tblhqwzM9nWyZOO8E"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ToName": "={{ $('Webhook').item.json.body.toName }}",
+            "FromName": "={{ $('Webhook').item.json.body.fromName }}",
+            "Gender": "={{ $('Webhook').item.json.body.gender }}",
+            "Interest": "={{ $('Webhook').item.json.body.interests }}",
+            "Email": "={{ $('Webhook').item.json.body.email }}",
+            "Greeting": "={{ $('Basic LLM Chain').item.json.text }}",
+            "ImageUrl": "={{ $('Respond to Webhook').item.json.output[0] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ToName",
+              "displayName": "ToName",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "FromName",
+              "displayName": "FromName",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Gender",
+              "displayName": "Gender",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Greeting",
+              "displayName": "Greeting",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ImageUrl",
+              "displayName": "ImageUrl",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        320
+      ],
+      "id": "536cfc93-8a11-4380-8213-9a8b9d921450",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nUcacrPjnsSrw60Q",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert text-to-image prompt engineer.\n\nBased on the following details, generate ONE clear, vivid, cinematic image prompt.\nDo NOT include explanations.\nDo NOT include quotation marks.\nDo NOT include markdown.\n\nDetails:\n- Recipient name: {{ $('Webhook').item.json.body.toName }}\n- Interests: {{ $('Webhook').item.json.body.interests }}\n- Occasion: Birthday\n- Style: high quality, professional, warm, joyful\n- Add one consistent visual style or feature (cinematic lighting, shallow depth of field, ultra-detailed, 4k)\n\nReturn ONLY the image prompt text.\n",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        560,
+        0
+      ],
+      "id": "c40dbefa-fe78-4c29-8d7e-b795469c276a",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        208
+      ],
+      "id": "5ad127ad-b4e6-4ae1-8361-0a12e909c7cd",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UZszunLOObSvHgQR",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"version\": \"black-forest-labs/flux-schnell\",\n  \"input\": {\n    \"prompt\": \"{{ $json.text }}\"\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "6d671de7-255b-42ec-8702-f488be91a3ac",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "B3nooh0nYJz7oJSr",
+          "name": "Bearer Auth account"
+        },
+        "httpHeaderAuth": {
+          "id": "pnq0vBqP5eiepUaT",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls.get }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "6ceb0047-f963-4ba3-8859-36dff42b088a",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "B3nooh0nYJz7oJSr",
+          "name": "Bearer Auth account"
+        },
+        "httpHeaderAuth": {
+          "id": "pnq0vBqP5eiepUaT",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"imageUrl\": \"{{ $json.output[0] }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1824,
+        0
+      ],
+      "id": "a21c612a-9967-4b2b-b4e0-968150598722",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        0
+      ],
+      "id": "a7bbcf7a-4e85-455e-93db-0555176d36e6",
+      "name": "Wait",
+      "webhookId": "5ffbd761-c233-40a8-bf9f-fcdd5f085ef9"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "36dad979-44da-4d71-9675-2645baf93ddd",
+      "name": "Wait2",
+      "webhookId": "80ee1d40-758a-4132-8865-61b9aa6a74a1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a transactional email": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send a transactional email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "47d900f9-f93c-4da3-8836-f2b899fdd756",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0fd3a805708558910e900e04d90cb43edee5dd0a0ba0077a4240ec0ffe0e1f9"
+  },
+  "id": "JBWsILQyjxB3zydf",
+  "tags": []
+}
